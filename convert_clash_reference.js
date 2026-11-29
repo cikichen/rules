@@ -465,6 +465,11 @@ const ruleProviders = {
         wrapRaw("https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml"),
         "./ruleset/Gemini.yaml"
     ),
+    OtherAI: createProvider(
+        wrapRaw("https://raw.githubusercontent.com/cikichen/rules/refs/heads/main/clash/OtherAI.list"),
+        "./ruleset/OtherAI.list",
+        "text"
+    ),
     YouTubeMusic: createProvider(
         wrapRaw("https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTubeMusic/YouTubeMusic.yaml"),
         "./ruleset/YouTubeMusic.yaml"
@@ -557,9 +562,11 @@ const baseRules = [
     "DOMAIN-SUFFIX,challenges.cloudflare.com,Cloudflare验证",
     "DOMAIN-SUFFIX,linux.do,Linux.do",
     "DOMAIN,linux.do,Linux.do",
+    "DOMAIN-SUFFIX,chatgpt.site,人工智能",
     "RULE-SET,OpenAI,OpenAI",
     "RULE-SET,Claude,Claude",
     "RULE-SET,Gemini,Gemini",
+    "RULE-SET,OtherAI,人工智能",
     "GEOSITE,CATEGORY-AI-!CN,人工智能",
     `RULE-SET,TikTok,TikTok`,
     "RULE-SET,SteamFix,DIRECT",

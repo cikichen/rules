@@ -494,6 +494,14 @@ const ruleProviders = {
         "url": "https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml",
         "path": "./ruleset/Gemini.yaml"
     },
+    "OtherAI": {
+        "type": "http",
+        "behavior": "classical",
+        "format": "text",
+        "interval": 86400,
+        "url": "https://gh-proxy.org/https://raw.githubusercontent.com/cikichen/rules/refs/heads/main/clash/OtherAI.list",
+        "path": "./ruleset/OtherAI.list"
+    },
     "YouTubeMusic": {
         "type": "http",
         "behavior": "classical",
@@ -512,9 +520,11 @@ const baseRules = [
     "RULE-SET,DirectList,DIRECT",
     `RULE-SET,BanAD,广告拦截`,
     `RULE-SET,BanProgramAD,应用净化`,
+    "DOMAIN-SUFFIX,chatgpt.site,人工智能",
     "RULE-SET,OpenAI,OpenAI",
     "RULE-SET,Claude,Claude",
     "RULE-SET,Gemini,Gemini",
+    "RULE-SET,OtherAI,人工智能",
     "GEOSITE,CATEGORY-AI-!CN,人工智能",
     `RULE-SET,TikTok,TikTok`,
     "RULE-SET,SteamFix,DIRECT",

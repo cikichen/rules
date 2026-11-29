@@ -580,6 +580,14 @@ rule-providers:
     format: text
     type: http
 
+  OtherAI:
+    url: https://gh-proxy.org/https://raw.githubusercontent.com/cikichen/rules/refs/heads/main/clash/OtherAI.list
+    path: ./ruleset/OtherAI.list
+    behavior: classical
+    interval: 86400
+    format: text
+    type: http
+
   AI:
     url: https://gh-proxy.org/https://github.com/666OS/rules/raw/release/mihomo/domain/AI.mrs
     path: ./ruleset/AI.mrs
@@ -703,6 +711,7 @@ rules:
   - DOMAIN-SUFFIX,challenges.cloudflare.com,Cloudflare验证
 
   # === AI 服务 ===
+  - DOMAIN-SUFFIX,chatgpt.site,人工智能
   - DOMAIN,browser.events.data.microsoft.com,人工智能
   - DOMAIN-KEYWORD,antigravity,人工智能
   # Claude 桌面端更新下载 (前置, 避免命中 Claude 会话分组)
@@ -711,6 +720,7 @@ rules:
   - RULE-SET,OpenAI_IP,人工智能,no-resolve
   - RULE-SET,Claude_Domain,人工智能
   - RULE-SET,Gemini_Domain,人工智能
+  - RULE-SET,OtherAI,人工智能
   - RULE-SET,AI,人工智能
   - PROCESS-NAME,Codex,人工智能
   - PROCESS-NAME,codex,人工智能

@@ -65,6 +65,7 @@ function main(config) {
   const INLINE_DOMAINS = [
     [GROUPS.chatgpt, [
       "chatgpt.com",           // 主站(夜煞云订阅缺失)
+      "chatgpt.site",          // 用户指定的相关站点，后缀匹配覆盖子域名
       "openai.com",            // API / Auth / 平台
       "oaistatic.com",         // 静态资源
       "oaiusercontent.com",    // 用户上传/文件
