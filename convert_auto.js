@@ -421,6 +421,14 @@ const ruleProviders = {
         "url": "https://gcore.jsdelivr.net/gh/powerfullz/override-rules@master/ruleset/TikTok.list",
         "path": "./ruleset/TikTok.list"
     },
+    "Epic": {
+        "type": "http",
+        "behavior": "classical",
+        "format": "yaml",
+        "interval": 86400,
+        "url": "https://gh-proxy.org/https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Epic/Epic.yaml",
+        "path": "./ruleset/Epic.yaml"
+    },
     "SteamFix": {
         "type": "http",
         "behavior": "classical",
@@ -544,6 +552,7 @@ const baseRules = [
     "GEOSITE,BAHAMUT,Bahamut",
     "GEOSITE,BILIBILI,哔哩哔哩",
     "GEOSITE,PIKPAK,PikPak",
+    "RULE-SET,Epic,游戏平台",
     // 国内分类仅作兜底，不能覆盖 AI、OneDrive 和微软服务分组。
     "GEOSITE,MICROSOFT@CN,DIRECT",
     "GEOSITE,CN,DIRECT",

@@ -8,8 +8,8 @@ const yaml = require('js-yaml');
 const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const slim = yaml.load(read('clash_config_slim.yaml'));
 
-function generate(name) {
-  const context = vm.createContext({ $arguments: { full: false }, console, structuredClone });
+function generate(name, args = {}) {
+  const context = vm.createContext({ $arguments: { full: false, ...args }, console, structuredClone });
   vm.runInContext(read(name), context, { filename: name });
   return context.main({
     proxies: [{ name: '日本 01', type: 'ss', server: '127.0.0.1', port: 443,
@@ -89,6 +89,18 @@ for (const name of ['convert_clash_reference.js', 'convert_auto.js']) {
     assert.equal(rules.at(-1), 'MATCH,漏网之鱼');
   });
 }
+
+test('Epic 走游戏平台：白名单不再抢先直连，各配置均有显式规则', () => {
+  const whitelist = read('clash/direct.list').split(/\r?\n/).map(line => line.trim());
+  assert.equal(whitelist.some(line => /epicgames/i.test(line)), false);
+  assert.ok(slim.rules.includes('RULE-SET,Epic_Domain,游戏平台'));
+  const reference = generate('convert_clash_reference.js').rules;
+  assert.ok(reference.includes('RULE-SET,Epic,游戏平台'), '精简模式应合并到游戏平台');
+  const full = generate('convert_clash_reference.js', { compact: false }).rules;
+  assert.ok(full.includes('RULE-SET,Epic,Epic游戏'));
+  assert.ok(generate('convert_auto.js').rules.includes('RULE-SET,Epic,游戏平台'));
+  assert.ok(read('shadowrocket_slim.conf').includes('/Epic/Epic.list,游戏平台'));
+});
 
 test('ACL4SSR：自定义白名单与拦截保持前置，微软服务先于通用直连', () => {
   const rules = read('ACL4SSR_WithChinaIp_WithGFW.ini').split(/\r?\n/)
