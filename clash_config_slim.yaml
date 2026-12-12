@@ -475,7 +475,7 @@ rule-providers:
 
   # === 自定义直连白名单（防止广告规则误拦） ===
   Custom_Direct:
-    url: https://testingcf.jsdelivr.net/gh/cikichen/rules@main/clash/direct.list
+    url: https://fastly.jsdelivr.net/gh/cikichen/rules@main/clash/direct.list
     path: ./ruleset/Custom_Direct.list
     behavior: classical
     interval: 86400
