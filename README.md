@@ -63,6 +63,15 @@ DNS 改动影响解析及首次建连，持续下载速度主要由出口、线�
 
 参数语义参考 [Mihomo 策略组文档](https://wiki.metacubex.one/config/proxy-groups/)、[故障转移](https://wiki.metacubex.one/config/proxy-groups/fallback/) 和 [自动选择](https://wiki.metacubex.one/config/proxy-groups/url-test/)。
 
+## 苹果海外
+
+「苹果海外」默认选美国，可手动切换日本、新加坡或其他出口。两个转换脚本会跳过订阅里缺少或未达到数量阈值的地区，三个地区都不可用时默认跟随「节点选择」。静态配置保留固定地区菜单，使用前请确认所选地区有可用节点。
+
+- 模型下载域名 `cdn-apple.com` 及子域名始终优先直连。Mihomo 使用国内 DNS 解析，并在 Fake-IP 模式中排除 `+.cdn-apple.com`。
+- 地图、聚焦、天气、News、Siri、专用代理和媒体的指定域名先于通用直连白名单及 Apple 总规则匹配。其余苹果流量沿用原配置。转换脚本中，这些专用规则也先于 UDP 443 拦截。
+- Mihomo 还按进程匹配 `assistantd`、`Siri`、`SiriPreferenceExtension`。普通 ChatGPT 继续沿用 AI 规则，独立的 OpenAI 分组在精简模式下仍合并到「人工智能」。路由器无法识别 Mac 本地进程，主脚本的路由器配置关闭进程匹配。Shadowrocket 和 ACL 模板只同步域名。
+- 在 `policy.json` 的 `appleOverseas` 维护清单，运行 `npm run sync:policy` 和 `npm test` 后重新加载配置。规则只影响客户端实际接管的流量。TUN、系统绕过和账户地区均由客户端或设备管理，Shadowrocket 模板保留原有的 `bypass-system`、`skip-proxy` 和 `block-quic` 设置。
+
 ## 规则优先级
 
 局域网、自定义直连白名单和通用国内直连规则使用内置 `DIRECT`，例如 `RULE-SET,Custom_Direct,DIRECT`。
@@ -95,7 +104,7 @@ Clash 精简配置、Shadowrocket、ACL4SSR 模板和两个转换脚本按“节
 
 ## 精简分组
 
-Clash 精简配置从 50 组降为 26 组，Shadowrocket 从 57 组降为 27 组。GitHub 和 Cloudflare 验证保留独立控制；中转站域名规则保留并固定直连，移除独立策略组。Telegram 统一到“电报消息”，社交站点统一到“社交平台”。两个转换脚本默认启用精简，数量随节点地区及可选功能变化；传入 `compact=false` 可恢复完整分组。`full=true` 仅决定是否包含运行时配置，不代表恢复完整分组。
+Clash 精简配置现有 27 组，Shadowrocket 现有 28 组。GitHub 和 Cloudflare 验证保留独立控制；中转站域名规则保留并固定直连，移除独立策略组。Telegram 统一到“电报消息”，社交站点统一到“社交平台”。两个转换脚本默认启用精简，数量随节点地区及可选功能变化；传入 `compact=false` 可恢复完整分组。`full=true` 仅决定是否包含运行时配置，不代表恢复完整分组。
 
 - OpenAI、Claude、Gemini 共用“人工智能”，默认走“自动选择”测速；移除单独的 AI 故障转移组。Claude 更新下载单独匹配“节点选择”，不跟随 AI 出口。
 - Netflix 的域名与 IP 规则独立指向“奈飞节点”，不会跟随“国外媒体”出口；精简 Clash 配置和转换脚本会按现有 204 连通性测速，在 NF、奈飞、解锁或 Netflix 标记的节点中自动选择延迟较低的线路。此测速不验证 Netflix 实际播放或地区解锁状态。

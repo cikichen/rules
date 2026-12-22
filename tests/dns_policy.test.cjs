@@ -33,6 +33,11 @@ for (const file of ['clash_config_slim.yaml', 'convert_clash_reference.js', 'con
         assert.ok(groups.has(decodeURIComponent(url.hash.slice(1))));
       }
       assert.deepEqual(dns.fallback, []);
+      assert.deepEqual(dns['nameserver-policy']['+.cdn-apple.com'],
+        ['223.5.5.5#DIRECT', '119.29.29.29#DIRECT']);
+      if (dns['enhanced-mode'] === 'fake-ip') {
+        assert.equal(dns['fake-ip-filter'].filter(item => item === '+.cdn-apple.com').length, 1);
+      }
       assert.deepEqual(dns['nameserver-policy']['geosite:cn,private'],
         ['223.5.5.5#DIRECT', '119.29.29.29#DIRECT']);
       assert.deepEqual(dns['direct-nameserver'], ['223.5.5.5', '119.29.29.29']);

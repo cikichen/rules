@@ -148,6 +148,16 @@ proxy-groups:
       - 其他地区
       - 手动切换
 
+  - name: 苹果海外
+    icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple.png
+    type: select
+    proxies:
+      - 美国-自动选择
+      - 日本-自动选择
+      - 狮城-自动选择
+      - 节点选择
+      - 手动切换
+
   - name: 苹果服务
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple.png
     type: select
@@ -653,8 +663,50 @@ rule-providers:
     type: http
 
 # ==================== 规则 ====================
+find-process-mode: strict
 rules:
-  # === 直连规则 (最高优先级) ===
+  - DOMAIN-SUFFIX,cdn-apple.com,DIRECT
+  # BEGIN APPLE OVERSEAS
+  - DOMAIN-SUFFIX,ls.apple.com,苹果海外
+  - DOMAIN,gateway.icloud.com,苹果海外
+  - DOMAIN-SUFFIX,news-edge.apple.com,苹果海外
+  - DOMAIN-SUFFIX,news-todayconfig-edge.apple.com,苹果海外
+  - DOMAIN-SUFFIX,news-client.apple.com,苹果海外
+  - DOMAIN-SUFFIX,news-client-search.apple.com,苹果海外
+  - DOMAIN-SUFFIX,news-events.apple.com,苹果海外
+  - DOMAIN-SUFFIX,news-sports-events.apple.com,苹果海外
+  - DOMAIN-SUFFIX,news-assets.apple.com,苹果海外
+  - DOMAIN-SUFFIX,news.apple.com,苹果海外
+  - DOMAIN-SUFFIX,apple.news,苹果海外
+  - DOMAIN,guzzoni.apple.com,苹果海外
+  - DOMAIN-SUFFIX,smoot.apple.com,苹果海外
+  - DOMAIN-SUFFIX,siri.apple.com,苹果海外
+  - DOMAIN-SUFFIX,cp4.cloudflare.com,苹果海外
+  - DOMAIN-SUFFIX,apple-relay.apple.com,苹果海外
+  - DOMAIN-SUFFIX,apple-relay.cloudflare.com,苹果海外
+  - DOMAIN-SUFFIX,apple-relay.fastly-edge.com,苹果海外
+  - DOMAIN-SUFFIX,apple-relay.mask.apple-dns.net,苹果海外
+  - DOMAIN-SUFFIX,mask.icloud.com,苹果海外
+  - DOMAIN-SUFFIX,mask-h2.icloud.com,苹果海外
+  - DOMAIN-SUFFIX,mask-api.icloud.com,苹果海外
+  - DOMAIN-SUFFIX,mask-api.fe.apple-dns.net,苹果海外
+  - DOMAIN-SUFFIX,mask.apple-dns.net,苹果海外
+  - DOMAIN-SUFFIX,mask-t.apple-dns.net,苹果海外
+  - DOMAIN-SUFFIX,tv.apple.com,苹果海外
+  - DOMAIN-SUFFIX,uts-api.itunes.apple.com,苹果海外
+  - DOMAIN-SUFFIX,books.apple.com,苹果海外
+  - DOMAIN-SUFFIX,podcasts.apple.com,苹果海外
+  - DOMAIN-SUFFIX,weather-edge.apple.com,苹果海外
+  - DOMAIN-SUFFIX,weather-adge.apple.com,苹果海外
+  - DOMAIN-SUFFIX,weather-data.apple.com,苹果海外
+  - DOMAIN-SUFFIX,weather-map.apple.com,苹果海外
+  - DOMAIN-SUFFIX,weather-analytics-events.apple.com,苹果海外
+  - PROCESS-NAME,assistantd,苹果海外
+  - PROCESS-NAME,Siri,苹果海外
+  - PROCESS-NAME,SiriPreferenceExtension,苹果海外
+  # END APPLE OVERSEAS
+
+  # === 局域网直连 ===
   - RULE-SET,Private_Domain,DIRECT
   - RULE-SET,Private_IP,DIRECT,no-resolve
   - RULE-SET,Lan_Domain,DIRECT
@@ -662,7 +714,7 @@ rules:
   # === 中转站域名固定直连, 需早于国内通用规则 ===
   - RULE-SET,Relay,DIRECT
 
-  # === 自定义直连白名单 (优先级最高，防止被广告规则误拦) ===
+  # === 自定义直连白名单 (防止被广告规则误拦) ===
   - RULE-SET,Custom_Direct,DIRECT
 
   # === 拦截规则 (需早于国内白名单规则，避免广告被国内直连放行) ===
@@ -812,6 +864,7 @@ dns:
     - https://8.8.8.8/dns-query#节点选择
   fallback: []
   nameserver-policy:
+    "+.cdn-apple.com": [223.5.5.5#DIRECT, 119.29.29.29#DIRECT]
     "geosite:cn,private":
       - 223.5.5.5#DIRECT
       - 119.29.29.29#DIRECT
@@ -827,6 +880,7 @@ dns:
     - 119.29.29.29
   direct-nameserver-follow-policy: false
   fake-ip-filter:
+    - "+.cdn-apple.com"
     - geosite:private
     - geosite:connectivity-check
     - geosite:cn

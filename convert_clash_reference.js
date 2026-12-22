@@ -134,6 +134,45 @@ const SHARED_POLICY = {
         "tolerance": 100,
         "fallbackInterval": 60
     },
+    "appleOverseas": [
+        "DOMAIN-SUFFIX,ls.apple.com",
+        "DOMAIN,gateway.icloud.com",
+        "DOMAIN-SUFFIX,news-edge.apple.com",
+        "DOMAIN-SUFFIX,news-todayconfig-edge.apple.com",
+        "DOMAIN-SUFFIX,news-client.apple.com",
+        "DOMAIN-SUFFIX,news-client-search.apple.com",
+        "DOMAIN-SUFFIX,news-events.apple.com",
+        "DOMAIN-SUFFIX,news-sports-events.apple.com",
+        "DOMAIN-SUFFIX,news-assets.apple.com",
+        "DOMAIN-SUFFIX,news.apple.com",
+        "DOMAIN-SUFFIX,apple.news",
+        "DOMAIN,guzzoni.apple.com",
+        "DOMAIN-SUFFIX,smoot.apple.com",
+        "DOMAIN-SUFFIX,siri.apple.com",
+        "DOMAIN-SUFFIX,cp4.cloudflare.com",
+        "DOMAIN-SUFFIX,apple-relay.apple.com",
+        "DOMAIN-SUFFIX,apple-relay.cloudflare.com",
+        "DOMAIN-SUFFIX,apple-relay.fastly-edge.com",
+        "DOMAIN-SUFFIX,apple-relay.mask.apple-dns.net",
+        "DOMAIN-SUFFIX,mask.icloud.com",
+        "DOMAIN-SUFFIX,mask-h2.icloud.com",
+        "DOMAIN-SUFFIX,mask-api.icloud.com",
+        "DOMAIN-SUFFIX,mask-api.fe.apple-dns.net",
+        "DOMAIN-SUFFIX,mask.apple-dns.net",
+        "DOMAIN-SUFFIX,mask-t.apple-dns.net",
+        "DOMAIN-SUFFIX,tv.apple.com",
+        "DOMAIN-SUFFIX,uts-api.itunes.apple.com",
+        "DOMAIN-SUFFIX,books.apple.com",
+        "DOMAIN-SUFFIX,podcasts.apple.com",
+        "DOMAIN-SUFFIX,weather-edge.apple.com",
+        "DOMAIN-SUFFIX,weather-adge.apple.com",
+        "DOMAIN-SUFFIX,weather-data.apple.com",
+        "DOMAIN-SUFFIX,weather-map.apple.com",
+        "DOMAIN-SUFFIX,weather-analytics-events.apple.com",
+        "PROCESS-NAME,assistantd",
+        "PROCESS-NAME,Siri",
+        "PROCESS-NAME,SiriPreferenceExtension"
+    ],
     "candidates": [
         "节点选择",
         "自动选择",
@@ -609,7 +648,12 @@ function buildRules({ quicEnabled }) {
     if (!quicEnabled) {
         ruleList.unshift("AND,((DST-PORT,443),(NETWORK,UDP)),REJECT");
     }
-    return ruleList;
+    // 模型下载优先直连，苹果海外规则早于 UDP 443 拦截及通用白名单。
+    return [
+        "DOMAIN-SUFFIX,cdn-apple.com,DIRECT",
+        ...SHARED_POLICY.appleOverseas.map(rule => `${rule},苹果海外`),
+        ...ruleList
+    ];
 }
 
 function buildRuntimeProfileConfig({ profile }) {
@@ -618,7 +662,7 @@ function buildRuntimeProfileConfig({ profile }) {
         mode: "rule",
         "unified-delay": true,
         "tcp-concurrent": true,
-        "find-process-mode": "off",
+        "find-process-mode": profile === "router" ? "off" : "strict",
         "log-level": "info",
         "geodata-loader": "standard",
         "disable-keep-alive": !keepAliveEnabled,
@@ -699,6 +743,7 @@ function buildDnsConfig({ mode, fakeIpFilter }) {
         ],
         "fallback": [],
         "nameserver-policy": {
+            "+.cdn-apple.com": ["223.5.5.5#DIRECT", "119.29.29.29#DIRECT"],
             "geosite:cn,private": [
                 "223.5.5.5#DIRECT",
                 "119.29.29.29#DIRECT"
@@ -728,6 +773,7 @@ const dnsConfig = buildDnsConfig({ mode: "redir-host" });
 const dnsConfigFakeIp = buildDnsConfig({
     mode: "fake-ip",
     fakeIpFilter: [
+        "+.cdn-apple.com",
         "geosite:private",
         "geosite:connectivity-check",
         "geosite:cn",
@@ -1217,6 +1263,12 @@ function buildProxyGroups({
             icon: "https://gcore.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Microsoft.png",
             type: "select",
             proxies: directFirstProxies
+        },
+        {
+            name: "苹果海外",
+            icon: "https://gcore.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple.png",
+            type: "select",
+            proxies: buildList(pickRegions("美国节点", "日本节点", "狮城节点"), PROXY_GROUPS.SELECT, PROXY_GROUPS.MANUAL)
         },
         {
             name: "苹果服务",

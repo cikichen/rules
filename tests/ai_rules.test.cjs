@@ -15,7 +15,7 @@ function matches(rule, host) {
     : type === 'DOMAIN-SUFFIX' && (host === value || host.endsWith(`.${value}`));
 }
 
-const serviceDomains = ['chatgpt.site', 'chatgpt.com', 'openai.com', 'claude.com',
+const serviceDomains = ['chatgpt.site', 'chatgpt.com', 'openai.com', 'oaistatic.com', 'oaiusercontent.com', 'claude.com',
   'claudeusercontent.com', 'notebooklm.google.com', 'jules.google.com', 'augmentcode.com',
   'cursor.com', 'cursorapi.com', 'windsurf.com', 'codeium.com', 'grok.com', 'grok.x.com',
   'perplexity.ai', 'perplexity.com', 'pplx.ai', 'poe.com'];
@@ -60,6 +60,35 @@ for (const file of ['convert_clash_reference.js', 'convert_auto.js']) {
 }
 
 for (const [name, config, target] of configs) {
+  test(`${name}：苹果专用规则优先，普通 iCloud、Apple 和 ChatGPT 不受影响`, () => {
+    const { rules } = config;
+    const apple = name === 'ACL4SSR' ? '🍎 苹果海外' : '苹果海外';
+    const mihomo = Boolean(config['rule-providers']);
+    const entries = JSON.parse(read('policy.json')).appleOverseas
+      .filter(rule => mihomo || !rule.startsWith('PROCESS-NAME,'));
+    assert.equal(new Set(entries).size, entries.length);
+    assert.deepEqual(Array.from(rules.slice(0, entries.length + 1)), [
+      'DOMAIN-SUFFIX,cdn-apple.com,DIRECT', ...entries.map(rule => `${rule},${apple}`)
+    ]);
+    const route = (host, processName) => rules.find(rule =>
+      matches(rule, host) || rule.startsWith(`PROCESS-NAME,${processName},`))?.split(',').at(-1);
+    for (const host of ['gspe1-ssl.ls.apple.com', 'api.smoot.apple.com', 'weather-data.apple.com',
+      'news.apple.com', 'gateway.icloud.com', 'guzzoni.apple.com', 'mask.icloud.com',
+      'mask-api.fe.apple-dns.net', 'tv.apple.com', 'uts-api.itunes.apple.com']) {
+      assert.equal(route(host), apple, host);
+    }
+    for (const host of ['push.apple.com', 'buy.itunes.apple.com', 'www.icloud.com',
+      'other.gateway.icloud.com', 'ls.apple.com.example.org', 'api.openai.com', 'chatgpt.com']) {
+      assert.notEqual(route(host), apple, host);
+    }
+    if (mihomo) {
+      for (const processName of ['Siri', 'assistantd', 'SiriPreferenceExtension']) {
+        assert.equal(route('api.openai.com', processName), apple);
+        assert.equal(route('updates.cdn-apple.com', processName), 'DIRECT');
+      }
+    }
+  });
+
   test(`${name}：上游未收录时命中 chatgpt.site，补充清单早于国内兜底`, () => {
     const { rules } = config;
     const explicit = `DOMAIN-SUFFIX,chatgpt.site,${target}`;

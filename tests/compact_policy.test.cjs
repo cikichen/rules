@@ -54,6 +54,20 @@ const payloads = rules => rules.map(rule => {
 });
 
 for (const file of ['convert_clash_reference.js', 'convert_auto.js']) {
+  test(`${file}：苹果海外优先美国，无美国节点时跳过空组`, () => {
+    const args = { full: true, profile: 'client' };
+    for (const [nodes, expected] of [[sample, '美国节点'], [[sample[3]], '日本节点'],
+      [[sample[4]], '狮城节点'], [[], '节点选择']]) {
+      const config = generate(file, args, nodes);
+      const apple = config['proxy-groups'].find(g => g.name === '苹果海外');
+      assert.equal(apple.proxies[0], expected);
+      assert.equal(config['find-process-mode'], 'strict');
+    }
+    if (file === 'convert_clash_reference.js') {
+      assert.equal(generate(file, { full: true, profile: 'router' })['find-process-mode'], 'off');
+    }
+  });
+
   test(`${file}: 默认精简、完整恢复及各模式均无缺失引用或循环`, () => {
     for (const args of [{}, { landing: true }, { loadbalance: true },
       { landing: true, loadbalance: true }, { threshold: 3 },
@@ -119,7 +133,9 @@ test('兼容转换脚本将 Netflix 域名与 IP 规则独立发送到奈飞节�
 test('Clash 精简配置移除 AI 故障转移并保留独立更新下载与奈飞候选', () => {
   const config = yaml.load(read('clash_config_slim.yaml'));
   const groups = verify(config);
-  assert.equal(groups.size, 26);
+  assert.equal(groups.size, 27);
+  assert.equal(groups.get('苹果海外').proxies[0], '美国-自动选择');
+  assert.equal(groups.get('苹果服务').proxies[0], 'DIRECT');
   assert.equal(groups.has('全球直连'), false);
   assert.equal(groups.get('人工智能').proxies[0], '自动选择');
   assert.equal(groups.has('AI-故障转移'), false);
@@ -140,7 +156,9 @@ test('Shadowrocket 合并后选中索引有效，保留微软代理与奈飞候�
   const lines = read('shadowrocket_slim.conf').split('[Proxy Group]')[1].split('[Rule]')[0]
     .split('\n').filter(line => line.includes(' = '));
   const groups = new Map(lines.map(line => line.split(' = ')));
-  assert.equal(groups.size, 27);
+  assert.equal(groups.size, 28);
+  assert.match(groups.get('苹果海外'), /^select,美国-自动选择,.*select=0$/);
+  assert.match(groups.get('苹果服务'), /^select,DIRECT,.*select=0$/);
   assert.equal(groups.has('全球直连'), false);
   for (const name of Object.keys(policy.groupMerges)) assert.equal(groups.has(name), false, name);
   for (const [name, definition] of groups) {

@@ -7,11 +7,26 @@ import { compactPolicy } from './compact-policy.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const policy = JSON.parse(fs.readFileSync(path.join(root, 'policy.json'), 'utf8'));
 const check = process.argv.includes('--check');
+const clashFile = 'clash_config_slim.yaml';
+const shadowFile = 'shadowrocket_slim.conf';
+const aclFile = 'ACL4SSR_WithChinaIp_WithGFW.ini';
 let stale = false;
 const unique = values => [...new Set(values)];
 const dump = value => yaml.dump(value, { lineWidth: -1, noRefs: true }).trimEnd();
 
 function save(file, content) {
+  // 将同一份分流清单内嵌到静态模板，避免依赖远程清单的发布时间和缓存。
+  const block = /^(.*BEGIN APPLE OVERSEAS)\n[\s\S]*?^(.*END APPLE OVERSEAS)$/m;
+  if ([clashFile, shadowFile, aclFile].includes(file)) {
+    if (!block.test(content)) throw new Error(`缺少苹果海外规则标记: ${file}`);
+    const lines = policy.appleOverseas
+      .filter(rule => file === clashFile || !rule.startsWith('PROCESS-NAME,'))
+      .map(rule => {
+        if (file === aclFile) return `ruleset=🍎 苹果海外,[]${rule}`;
+        return `${file === clashFile ? '  - ' : ''}${rule},苹果海外`;
+      });
+    content = content.replace(block, (_, start, end) => [start, ...lines, end].join('\n'));
+  }
   const target = path.join(root, file);
   if (fs.readFileSync(target, 'utf8') === content) return;
   if (check) {
@@ -40,7 +55,6 @@ function health(type) {
   };
 }
 
-const clashFile = 'clash_config_slim.yaml';
 const clashSource = fs.readFileSync(path.join(root, clashFile), 'utf8');
 const clash = yaml.load(clashSource);
 const originalRules = clash.rules;
@@ -87,7 +101,6 @@ const clashOutput = clashSource.replace(/^  - name: (.+)\n[\s\S]*?(?=^  - name: 
 save(clashFile, clashOutput.replace(/^  - (.+)$/gm, (line, rule) =>
   ruleChanges.has(rule) ? `  - ${ruleChanges.get(rule)}` : line));
 
-const shadowFile = 'shadowrocket_slim.conf';
 const originalShadow = fs.readFileSync(path.join(root, shadowFile), 'utf8');
 const shadowGroupSource = originalShadow.split('[Proxy Group]')[1].split('[Rule]')[0];
 const shadowConfig = {
@@ -135,7 +148,6 @@ save(shadowFile, shadowSource.replace(/^(.*?) = (select|url-test|fallback|load-b
   return line;
 }));
 
-const aclFile = 'ACL4SSR_WithChinaIp_WithGFW.ini';
 const aclSource = fs.readFileSync(path.join(root, aclFile), 'utf8');
 const aclNames = new Map(aclSource.split('\n').filter(line => line.startsWith('custom_proxy_group='))
   .map(line => {
